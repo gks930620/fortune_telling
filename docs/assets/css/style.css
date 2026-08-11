@@ -1,307 +1,369 @@
-/* 오늘의 운세 — 사이트 스타일 (라이트/다크 자동) */
-:root {
-  --bg: #f6f4ef;
-  --card: #ffffff;
-  --ink: #2a2733;
-  --sub: #6f6a7d;
-  --line: #e6e2d8;
-  --accent: #7c5cff;
-  --accent-soft: #efeaff;
-  --star: #f0b429;
-  --good: #2f9e6e;
-  --warn: #d1607a;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17151d;
-    --card: #211e2b;
-    --ink: #ece9f4;
-    --sub: #a49fb5;
-    --line: #322e40;
-    --accent: #a08cff;
-    --accent-soft: #2c2542;
-    --star: #f0b429;
-  }
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--ink);
-  line-height: 1.65;
-}
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
+/* ═══════════════════════════════════════════════════════════════════
+   오늘의 운세 — 프로젝트 컴포넌트
+   halo-tokens.css → halo-components.css → 이 파일 순으로 로드된다.
 
-/* 헤더 · 내비 */
-.site-header {
-  display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  padding: 12px 20px; border-bottom: 1px solid var(--line);
-  background: var(--card);
+   규칙: 여기에 #hex 를 쓰지 않는다. 색·그림자·둥글기는 전부 var(--토큰).
+   토큰이 부족하면 아래 "프로젝트 전용 토큰"에 추가한다.
+   (halo-tokens.css 자체는 킷 원본이라 건드리지 않는다 — 통째로 교체할 수 있어야 한다)
+
+   그라디언트 예산(원칙 ②: 한 화면에 3~5개):
+     히어로 1 · 선택된 주기 칩 1 · 강조 카드의 아이콘 배지 0~1 · 주 버튼 0~1
+   나머지 카드 아이콘은 전부 조용한 --soft 바탕이다.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── 프로젝트 전용 토큰 — 전부 Halo 토큰에서 파생시킨다(다크가 공짜로 따라온다) ── */
+:root {
+  --star: var(--warn);              /* 별점 — 의미색 warn 을 그대로 쓴다 */
+  --star-off: var(--border);        /* 빈 별 */
+  --deck-back: var(--grad);         /* 타로 카드 뒷면 */
 }
-.site-logo { font-weight: 800; font-size: 1.05rem; color: var(--ink); white-space: nowrap; }
+
+/* ─────────────────────────────────────────────
+   레이아웃
+   ───────────────────────────────────────────── */
+body { display: flex; flex-direction: column; min-height: 100vh; }
+
+.container {
+  max-width: 1360px; width: 100%; margin: 0 auto;
+  padding: 20px 20px 64px; flex: 1;
+}
+
+/* ③ 헤더 — 유리는 여기 한 곳만. 나머지 면은 전부 불투명하다. */
 .site-header nav {
-  display: flex; gap: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  display: flex; gap: 4px; margin-left: auto;
+  overflow-x: auto; scrollbar-width: none;
 }
 .site-header nav::-webkit-scrollbar { display: none; }
-.site-header nav a { font-weight: 600; white-space: nowrap; font-size: .95rem; }
-.container { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
-.site-footer { text-align: center; color: var(--sub); font-size: .82rem; padding: 24px; border-top: 1px solid var(--line); }
-
-.page-title { margin: 8px 0 4px; }
-.page-desc { color: var(--sub); margin-top: 6px; }
-.page-desc small { display: inline-block; margin-top: 4px; line-height: 1.5; }
-.crumb { margin: 0 0 6px; font-size: .9rem; }
-.section-title { margin: 22px 0 10px; font-size: 1.05rem; }
-
-/* 오늘 헤더 */
-.today-line { color: var(--sub); font-size: .95rem; margin: 4px 0 0; }
-.notice {
-  background: var(--accent-soft); border: 1px solid var(--line);
-  border-radius: 10px; padding: 10px 14px; margin: 14px 0; font-size: .9rem;
+.site-header nav a {
+  padding: 6px 13px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 600; color: var(--muted);
+  white-space: nowrap;
 }
+.site-header nav a:hover { background: var(--soft); color: var(--point); text-decoration: none; }
+/* ② 목록에서 "지금 여기" 하나만 빛난다 */
+.site-header nav a.on { background: var(--grad); color: #fff; box-shadow: var(--sh-acc); }
+
+/* 테마 토글 — 헤더 우측 끝의 조용한 알약 */
+.theme-toggle {
+  flex-shrink: 0; width: 34px; height: 34px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--glass-chip); border: none; border-radius: 999px;
+  color: var(--muted); font-size: 15px; cursor: pointer; font-family: inherit;
+}
+.theme-toggle:hover { color: var(--point); }
+
+.site-footer {
+  text-align: center; color: var(--muted2); font-size: 12.5px;
+  padding: 26px 20px 34px;
+}
+
+/* ─────────────────────────────────────────────
+   ② 히어로 — 페이지당 하나. 날짜·일진이 여기 들어간다.
+   halo-components.css 의 .hero 를 받아 운세용으로만 조정한다.
+   ───────────────────────────────────────────── */
+.hero { padding: 38px 32px; margin-bottom: 22px; }
+.hero h1 { font-size: 28px; }
+.hero .today-line {
+  position: relative; margin: 0; opacity: .92;
+  font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.hero-sub { padding: 30px 28px; }
+.hero-sub h1 { font-size: 24px; }
+
+.crumb { margin: 0 0 12px; font-size: 13px; }
+.crumb a { color: var(--muted); font-weight: 600; }
+.section-title { margin: 26px 0 12px; font-size: 15px; font-weight: 700; letter-spacing: -.015em; }
+.page-desc { color: var(--muted); margin: 6px 0 0; font-size: 13.5px; }
 .hidden { display: none !important; }
-.fineprint { color: var(--sub); font-size: .85rem; line-height: 1.6; }
+.fineprint { color: var(--muted2); font-size: 12.5px; }
+.placeholder { color: var(--muted2); font-size: 13.5px; }
+.empty, .empty-hint { color: var(--muted2); }
+.empty-hint { text-align: center; padding: 30px 12px; margin: 0; }
 
-/* 주기 탭 · 지난 운세 선택 — app.js가 그린다. 볼 게 하나뿐인 날엔 통째로 비어 있다
-   (빈 div의 margin이 남지 않게 :empty를 접어 둔다) */
-.period-nav {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-  margin: 14px 0 0;
-}
-.period-nav:empty { display: none; }
-.period-tabs {
-  display: flex; gap: 4px; padding: 3px;
-  background: var(--card); border: 1px solid var(--line); border-radius: 999px;
-}
-.period-tab {
-  background: transparent; border: 0; border-radius: 999px;
-  padding: 6px 14px; font: inherit; font-size: .88rem; font-weight: 700;
-  color: var(--sub); cursor: pointer; white-space: nowrap;
-  transition: background .12s, color .12s;
-}
-.period-tab:hover { color: var(--ink); }
-.period-tab.on { background: var(--accent); color: #fff; }
-.date-pick { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-.date-pick-label { color: var(--sub); font-size: .82rem; white-space: nowrap; }
-.date-pick select {
-  padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--card); color: var(--ink);
-  font: inherit; font-size: .85rem; cursor: pointer;
-}
-.date-pick select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-
-/* 홈 메뉴 */
-.menu-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 20px; }
-@media (min-width: 640px) { .menu-grid { grid-template-columns: 1fr 1fr; } }
+/* ─────────────────────────────────────────────
+   홈 메뉴 — 진입 카드 4장
+   ───────────────────────────────────────────── */
+.menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 20px; }
 .menu-card {
+  position: relative; overflow: hidden;
   display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto;
   column-gap: 14px; row-gap: 2px; align-items: center;
-  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-  padding: 18px 20px; color: var(--ink);
-  transition: transform .12s, border-color .12s;
+  background: var(--surface); border: none; border-radius: var(--radius);
+  box-shadow: var(--sh); color: var(--text); padding: 20px 22px;
+  transition: box-shadow .16s, transform .16s;
 }
-.menu-card:hover { transform: translateY(-2px); border-color: var(--accent); text-decoration: none; }
-.menu-icon { grid-row: 1 / 3; font-size: 2rem; line-height: 1; }
-.menu-name { font-weight: 800; font-size: 1.05rem; }
-.menu-desc { color: var(--sub); font-size: .88rem; }
+/* ④ 카드 윗변 1px 그라디언트 선 — 좌우 16px 띄우는 게 핵심 */
+.menu-card::before {
+  content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 2px;
+  border-radius: 0 0 3px 3px; background: var(--grad); opacity: .16; transition: opacity .2s;
+}
+.menu-card:hover { text-decoration: none; box-shadow: var(--sh-lg); transform: translateY(-3px); }
+.menu-card:hover::before { opacity: .85; }
+/* ② 홈은 진입점이라 아이콘 배지에 그라디언트를 허용한다 (히어로 1 + 배지 4 = 5, 상한) */
+.menu-icon {
+  grid-row: 1 / 3; width: 46px; height: 46px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  background: var(--grad); box-shadow: var(--sh-acc);
+}
+.menu-name { font-weight: 750; font-size: 15px; letter-spacing: -.015em; }
+.menu-desc { color: var(--muted2); font-size: 12.5px; }
 
-/* 핵심만 짚는 목록 — 문장 대신 키워드로 읽히게 한다 */
-.keypoints { list-style: none; padding: 0; margin: 14px 0; }
-.keypoints li {
-  padding: 9px 0; border-bottom: 1px dashed var(--line);
-  font-size: .95rem;
+/* ─────────────────────────────────────────────
+   주기 탭 · 지난 운세 — app.js 가 그린다.
+   탭은 Halo 의 .chip 을 그대로 쓴다 (선택된 것만 그라디언트 = 원칙 ②)
+   ───────────────────────────────────────────── */
+.period-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; }
+.period-nav:empty { display: none; }
+/* Halo .chip-row 는 아래 여백을 갖는데, 네비 안에서는 period-nav 가 여백을 맡는다 */
+.period-nav .chip-row { margin-bottom: 0; }
+.date-pick { display: flex; align-items: center; gap: 7px; margin-left: auto; }
+.date-pick-label { color: var(--muted2); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.date-pick select {
+  padding: 8px 14px; border: none; border-radius: 999px;
+  background: var(--surface); box-shadow: var(--sh); color: var(--text);
+  font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
 }
-.keypoints li:last-child { border-bottom: 0; }
-.keypoints b { color: var(--accent); }
-.k-note { display: block; color: var(--sub); font-size: .82rem; margin-top: 3px; }
-.how { margin: 14px 0; padding-left: 20px; }
-.how li { margin: 8px 0; font-size: .95rem; }
+.date-pick select:focus { outline: none; box-shadow: var(--sh), 0 0 0 3px var(--point-soft); }
 
-/* 한 줄 태그 (예: "하루 한 장") */
-.tag {
-  display: inline-block; background: var(--accent-soft); color: var(--accent);
-  border-radius: 6px; padding: 2px 9px; font-size: .8rem; font-weight: 700;
-  margin-right: 8px;
-}
-.tag-year { background: var(--accent); color: #fff; }
-
-/* 프로필 입력 */
-.profile-card {
-  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-  padding: 18px; margin: 18px 0;
-}
-.profile-card h2 { margin: 0 0 12px; font-size: 1.05rem; }
-
-/* 생년월일 — 년/월/일 세 칸 */
-.birth-picker { display: flex; gap: 8px; }
-.birth-field { position: relative; flex: 1; }
-.birth-field.year { flex: 1.5; }
-.birth-field select {
-  appearance: none; -webkit-appearance: none;
-  width: 100%; padding: 14px 30px 14px 14px;
-  border: 1.5px solid var(--line); border-radius: 12px;
-  background: var(--bg); color: var(--ink);
-  font-size: 1rem; font-weight: 700; font-family: inherit;
-  cursor: pointer; transition: border-color .12s, box-shadow .12s;
-}
-.birth-field select:hover { border-color: var(--accent); }
-.birth-field select:focus {
-  outline: none; border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-/* 단위 글자가 곧 드롭다운 표시 역할을 한다 (기본 화살표는 감췄다) */
-.birth-field .unit {
-  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-  color: var(--sub); font-size: .85rem; pointer-events: none;
-}
-
-button.primary {
-  background: var(--accent); color: #fff; border: 0; border-radius: 8px;
-  padding: 10px 18px; font-weight: 700; cursor: pointer; font-size: .95rem;
-}
-button.primary.block {
-  display: block; width: 100%; margin-top: 12px;
-  padding: 14px; font-size: 1rem; border-radius: 12px;
-}
-button.primary:hover { filter: brightness(1.08); }
-
-/* 저장 후 요약 */
-.summary-main { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.summary-date { font-size: 1.1rem; font-weight: 800; }
-.summary-actions { display: flex; gap: 8px; margin-top: 12px; }
-button.ghost {
-  background: transparent; color: var(--accent); border: 1px solid var(--accent);
-  border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: .85rem;
-}
-.profile-summary { display: block; }
-.chip {
-  background: var(--accent-soft); color: var(--accent); border-radius: 999px;
-  padding: 4px 12px; font-size: .85rem; font-weight: 700;
-}
-.privacy { color: var(--sub); font-size: .82rem; margin: 12px 0 0; }
-.empty-hint { color: var(--sub); text-align: center; padding: 28px 12px; margin: 0; }
-
-/* "사주가 뭔가요?" 팝업 */
-.help-line { margin: 12px 0 0; }
-.link-btn {
-  background: none; border: 0; padding: 0; font: inherit; cursor: pointer;
-  color: var(--accent); text-decoration: underline;
-}
-.modal {
-  max-width: 520px; width: calc(100% - 32px); margin: auto;
-  border: 1px solid var(--line); border-radius: 16px;
-  background: var(--card); color: var(--ink);
-  padding: 26px 24px; position: relative;
-}
-.modal::backdrop { background: rgba(0, 0, 0, .55); }
-.modal h2 { margin: 0 0 14px; font-size: 1.15rem; }
-.modal p { margin: 10px 0; font-size: .93rem; }
-.modal-close {
-  position: absolute; top: 10px; right: 12px; line-height: 1;
-  background: transparent; border: 0; color: var(--sub);
-  font-size: 1.05rem; cursor: pointer; padding: 8px;
-}
-.modal-table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: .86rem; }
-.modal-table th, .modal-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
-.modal-table th { color: var(--sub); font-weight: 600; }
-.modal-point { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; }
-
-/* 버킷 카드 목록 (띠·별자리·사주) */
-.bucket-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 18px; }
-@media (min-width: 640px) { .bucket-grid { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 960px) { .bucket-grid { grid-template-columns: repeat(3, 1fr); } }
+/* ─────────────────────────────────────────────
+   ① + ④ 버킷 카드 (띠·별자리·사주)
+   읽는 면이라 불투명. 아이콘은 조용하게, 강조 카드에서만 빛난다.
+   ───────────────────────────────────────────── */
+.bucket-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 4px; }
 .bucket-card {
-  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-  padding: 16px 18px;
+  position: relative; overflow: hidden;
+  background: var(--surface); border: none; border-radius: var(--radius);
+  box-shadow: var(--sh); padding: 18px 20px;
+  transition: box-shadow .16s, transform .16s;
 }
-.bucket-card.highlight { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.b-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.b-icon { font-size: 1.3rem; line-height: 1; }
-.b-title { font-weight: 800; font-size: 1.02rem; }
+.bucket-card::before {
+  content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 2px;
+  border-radius: 0 0 3px 3px; background: var(--grad); opacity: .16; transition: opacity .2s;
+}
+.bucket-card:hover { box-shadow: var(--sh-lg); transform: translateY(-3px); }
+.bucket-card:hover::before { opacity: .85; }
+/* 강조(내 일간·오늘 뽑은 카드)는 윗변 선을 항상 켜 둔다 — 테두리를 두르지 않는다 */
+.bucket-card.highlight { box-shadow: var(--sh-lg); }
+.bucket-card.highlight::before { opacity: .85; }
+
+.b-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+/* ② 평소 아이콘은 --soft 바탕. 12장이 전부 그라디언트면 초점이 사라진다 */
+.b-icon {
+  width: 34px; height: 34px; flex-shrink: 0; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; background: var(--soft);
+}
+.bucket-card.highlight .b-icon { background: var(--grad); box-shadow: var(--sh-acc); }
+.b-title { font-weight: 700; font-size: 14.5px; letter-spacing: -.015em; }
 .b-badge {
-  background: var(--accent); color: #fff; border-radius: 999px;
-  padding: 1px 9px; font-size: .72rem; font-weight: 700;
+  background: var(--point-soft); color: var(--point-dark);
+  border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 700;
 }
 .b-head .stars { margin-left: auto; }
-.b-sub { color: var(--sub); font-size: .82rem; margin: 4px 0 8px; }
-.stars { color: var(--star); letter-spacing: 2px; font-size: .95rem; white-space: nowrap; }
-.stars .off { color: var(--line); }
-.keyword { display: inline-block; margin: 2px 0 8px; }
+.b-sub { color: var(--muted2); font-size: 12px; margin: 6px 0 10px; }
 
-/* 두괄식 — 할 일이 크게 먼저, 설명은 아래 옅게 */
-.fortune-advice {
-  margin: 0; font-size: 1rem; font-weight: 700; color: var(--ink); line-height: 1.5;
+.stars { color: var(--star); letter-spacing: 2px; font-size: 14px; white-space: nowrap; }
+.stars .off { color: var(--star-off); }
+
+/* 키워드 — 정적인 표시용이라 Halo 의 .chip(누르는 것)과 구분한다 */
+.keyword {
+  display: inline-block; margin: 2px 0 10px;
+  background: var(--point-soft); color: var(--point-dark);
+  border-radius: 999px; padding: 4px 13px; font-size: 12.5px; font-weight: 700;
 }
+
+/* 두괄식 — 할 일이 먼저 크게, 설명은 아래 옅게 */
+.fortune-advice { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.55; }
 .fortune-advice::before { content: "💡 "; }
 .fortune-text {
-  margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--line);
-  font-size: .9rem; color: var(--sub);
+  margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--border);
+  font-size: 13px; color: var(--muted);
 }
 
-/* 행운 — 색은 실제 색으로 칠하고, 숫자는 크게 */
+/* 행운 — 색은 실제 색으로 칠한다. 그 인라인 배경은 app.js 가 넣는다 */
 .lucky { display: flex; gap: 8px; margin-top: 14px; }
 .lucky-tag {
   flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px;
-  padding: 10px 8px; border-radius: 12px;
-  background: var(--accent-soft); color: var(--accent);
+  padding: 10px 8px; border-radius: var(--radius-sm);
+  background: var(--point-soft); color: var(--point-dark);
 }
-.lucky-tag b { font-size: 1.3rem; font-weight: 800; line-height: 1.25; }
-.lucky-tag small { font-size: .68rem; opacity: .8; font-weight: 600; }
-/* 매칭 실패한 색 이름 — 기본 스타일로 두되 이름은 그대로 보여준다 */
-.lucky-plain { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
-.placeholder { color: var(--sub); font-size: .92rem; }
+.lucky-tag b { font-size: 20px; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.lucky-tag small { font-size: 10.5px; opacity: .82; font-weight: 600; }
+.lucky-plain { background: var(--soft); color: var(--text); }
 
-/* 타로 */
-.tarot-stage { margin-top: 20px; }
-.deck-guide { color: var(--sub); font-size: .92rem; margin: 0 0 10px; }
-.tarot-deck { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-@media (min-width: 640px) { .tarot-deck { grid-template-columns: repeat(11, 1fr); } }
-.tarot-back {
-  aspect-ratio: 2 / 3; border-radius: 6px; border: 1px solid var(--line); cursor: pointer;
-  background: repeating-linear-gradient(135deg, var(--accent) 0 6px, #5a3fd6 6px 12px);
-  transition: transform .12s;
-  padding: 0;
+/* ─────────────────────────────────────────────
+   생년월일 입력 (사주)
+   ───────────────────────────────────────────── */
+.profile-card {
+  position: relative; overflow: hidden;
+  background: var(--surface); border: none; border-radius: var(--radius);
+  box-shadow: var(--sh); padding: 22px; margin: 0 0 20px;
 }
-.tarot-back:hover, .tarot-back:focus-visible { transform: translateY(-5px); outline: none; border-color: var(--star); }
+.profile-card::before {
+  content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 2px;
+  border-radius: 0 0 3px 3px; background: var(--grad); opacity: .16;
+}
+.profile-card h2 { margin: 0 0 13px; font-size: 15px; font-weight: 700; letter-spacing: -.015em; }
+
+.birth-picker { display: flex; gap: 8px; }
+.birth-field { position: relative; flex: 1; }
+.birth-field.year { flex: 1.5; }
+/* 입력은 테두리 없이 --soft 바탕, 포커스는 링으로 (Halo .input 규칙) */
+.birth-field select {
+  appearance: none; -webkit-appearance: none;
+  width: 100%; padding: 13px 30px 13px 16px;
+  border: none; border-radius: var(--radius-sm);
+  background: var(--soft); color: var(--text);
+  font-size: 14.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+}
+.birth-field select:focus {
+  outline: none; background: var(--point-soft); box-shadow: 0 0 0 3px var(--point-soft);
+}
+/* 단위 글자가 드롭다운 표시 역할을 한다 (기본 화살표는 감췄다) */
+.birth-field .unit {
+  position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+  color: var(--muted2); font-size: 12.5px; pointer-events: none;
+}
+.privacy { color: var(--muted2); font-size: 12px; margin: 12px 0 0; text-align: center; }
+
+.summary-main { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.summary-date { font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
+.summary-chip {
+  background: var(--point-soft); color: var(--point-dark);
+  border-radius: 999px; padding: 4px 13px; font-size: 12.5px; font-weight: 700;
+}
+.summary-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+/* ─────────────────────────────────────────────
+   설명 팝업
+   ───────────────────────────────────────────── */
+.help-line { margin: 0 0 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.link-btn {
+  background: none; border: 0; padding: 0; font: inherit; font-size: 13px;
+  cursor: pointer; color: var(--point); font-weight: 600;
+}
+.link-btn:hover { text-decoration: underline; }
+.tag-year { background: var(--point-soft); color: var(--point-dark); font-weight: 700; font-size: 12px; padding: 3px 12px; }
+
+.modal {
+  max-width: 540px; width: calc(100% - 32px); margin: auto;
+  border: none; border-radius: var(--radius);
+  background: var(--surface); color: var(--text);
+  box-shadow: var(--sh-lg); padding: 28px 26px; position: relative;
+}
+.modal::backdrop { background: rgba(20, 18, 31, .58); }
+.modal h2 { margin: 0 0 16px; font-size: 18px; font-weight: 750; letter-spacing: -.02em; }
+.modal p { margin: 10px 0; font-size: 13.5px; }
+.modal-close {
+  position: absolute; top: 12px; right: 14px; line-height: 1;
+  background: var(--soft); border: 0; border-radius: 999px; color: var(--muted);
+  font-size: 13px; cursor: pointer; width: 30px; height: 30px;
+}
+.modal-close:hover { color: var(--point); }
+.keypoints { list-style: none; padding: 0; margin: 14px 0; }
+.keypoints li { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.keypoints li:last-child { border-bottom: 0; }
+.keypoints b { color: var(--point); }
+.k-note { display: block; color: var(--muted2); font-size: 12px; margin-top: 3px; }
+.how { margin: 14px 0; padding-left: 20px; }
+.how li { margin: 8px 0; font-size: 13.5px; }
+.modal-table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 12.5px; }
+.modal-table th, .modal-table td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+.modal-table th { color: var(--muted2); font-weight: 700; background: var(--soft); }
+.modal-point { background: var(--point-soft); color: var(--point-dark); border-radius: var(--radius-sm); padding: 13px 16px; }
+
+/* ─────────────────────────────────────────────
+   타로 — 뒷면 22장은 "한 벌"로 읽히는 단일 컴포넌트라
+   그라디언트를 써도 초점이 흩어지지 않는다 (원칙 ②에서 의도한 예외)
+   ───────────────────────────────────────────── */
+.tarot-stage { margin-top: 4px; }
+.deck-guide { color: var(--muted2); font-size: 13px; margin: 0 0 12px; text-align: center; }
+.tarot-deck { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.tarot-back {
+  aspect-ratio: 2 / 3; border-radius: var(--radius-sm); border: none; cursor: pointer;
+  background: var(--deck-back); box-shadow: var(--sh);
+  transition: transform .14s, box-shadow .14s; padding: 0;
+}
+.tarot-back:hover, .tarot-back:focus-visible {
+  transform: translateY(-6px); outline: none; box-shadow: var(--sh-acc);
+}
 .tarot-result { max-width: 460px; margin: 0 auto; }
 .tarot-face {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
-  background: linear-gradient(160deg, var(--accent) 0%, #5a3fd6 100%);
-  color: #fff; border-radius: 12px; padding: 22px 16px; margin-bottom: 14px;
+  background: var(--grad-hero); color: #fff;
+  border-radius: var(--radius-sm); padding: 24px 16px; margin-bottom: 16px;
+  box-shadow: var(--sh-acc);
 }
-.tarot-num { font-size: .8rem; opacity: .85; letter-spacing: 1px; }
-.tarot-ko { font-size: 1.5rem; font-weight: 800; }
-.tarot-en { font-size: .82rem; opacity: .85; }
-.tarot-result + .fineprint { text-align: center; margin: 12px 0; }
-.tarot-stage > button.ghost { display: block; margin: 0 auto; }
+.tarot-num { font-size: 12px; opacity: .85; letter-spacing: 1px; }
+.tarot-ko { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.tarot-en { font-size: 12.5px; opacity: .85; }
+.tarot-result + .fineprint { text-align: center; margin: 14px 0; }
+.tarot-stage > .btn { display: block; margin: 0 auto; }
 
-/* 배지 */
+/* ─────────────────────────────────────────────
+   리포트
+   ───────────────────────────────────────────── */
 .badge {
-  display: inline-block; border-radius: 6px; padding: 2px 8px;
-  font-size: .75rem; font-weight: 700; color: #fff; background: var(--accent);
+  display: inline-block; border-radius: 999px; padding: 3px 12px;
+  font-size: 11.5px; font-weight: 700; color: #fff; background: var(--grad);
 }
-.badge-weekly { background: #2f9e6e; }
-.badge-monthly { background: #d18b47; }
-.badge-yearly { background: #d1607a; }
+.badge-weekly { background: var(--ok); }
+.badge-monthly { background: var(--warn); }
+.badge-yearly { background: var(--err); }
 
-/* 리포트 */
-.report-header h1 { margin: 6px 0 2px; }
-.report-header time { color: var(--sub); font-size: .88rem; }
-.report-body { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 22px; margin-top: 16px; }
-/* 표는 좁은 화면에서 가로 스크롤 (옛 리포트에 7열 표가 섞여 있다) */
-.report-body table {
-  border-collapse: collapse; width: 100%; margin: 10px 0;
-  display: block; overflow-x: auto;
-}
-.report-body th, .report-body td { border: 1px solid var(--line); padding: 6px 10px; font-size: .9rem; }
-.report-back { margin-top: 18px; }
-.report-list { list-style: none; padding: 0; }
+.report-list { list-style: none; padding: 0; margin-top: 4px; }
 .report-list li {
-  display: flex; align-items: center; gap: 10px; padding: 10px 4px;
-  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 11px; padding: 13px 18px; margin-bottom: 8px;
+  background: var(--surface); border-radius: var(--radius-sm); box-shadow: var(--sh);
 }
-.report-list time { margin-left: auto; color: var(--sub); font-size: .85rem; }
-.empty { color: var(--sub); }
+.report-list li:hover { box-shadow: var(--sh-lg); }
+.report-list time { margin-left: auto; color: var(--muted2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+.report-header h1 { margin: 8px 0 4px; font-size: 25px; font-weight: 750; letter-spacing: -.025em; }
+.report-header time { color: var(--muted2); font-size: 13px; }
+.report-body {
+  position: relative; overflow: hidden;
+  background: var(--surface); border: none; border-radius: var(--radius);
+  box-shadow: var(--sh); padding: 10px 26px 24px; margin-top: 18px;
+}
+.report-body::before {
+  content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 2px;
+  border-radius: 0 0 3px 3px; background: var(--grad); opacity: .16;
+}
+.report-body h2 { font-size: 17px; font-weight: 750; letter-spacing: -.02em; margin-top: 26px; }
+.report-body table {
+  border-collapse: collapse; width: 100%; margin: 12px 0;
+  display: block; overflow-x: auto;   /* 옛 리포트에 7열 표가 섞여 있다 */
+}
+.report-body th, .report-body td {
+  border-bottom: 1px solid var(--border); padding: 8px 12px; font-size: 13px; text-align: left;
+}
+.report-body th { background: var(--soft); color: var(--muted2); font-weight: 700; font-size: 12px; }
+.report-body blockquote {
+  margin: 18px 0 0; padding: 12px 16px; border: none;
+  background: var(--soft); border-radius: var(--radius-sm);
+  color: var(--muted); font-size: 13px;
+}
+.report-body blockquote p { margin: 0; }
+.report-back { margin-top: 20px; }
+
+/* ─────────────────────────────────────────────
+   반응형 — Halo 의 카드 그리드 브레이크포인트를 따른다
+   ───────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .bucket-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .container { padding: 14px 14px 48px; }
+  .bucket-grid, .menu-grid { grid-template-columns: 1fr; }
+  .hero { padding: 30px 22px; border-radius: 22px; }
+  .hero h1 { font-size: 23px; }
+  .hero-sub { padding: 24px 20px; }
+  .hero-sub h1 { font-size: 20px; }
+  .date-pick { margin-left: 0; width: 100%; }
+  .date-pick select { flex: 1; }
+  .report-body { padding: 8px 18px 20px; }
+}
+@media (min-width: 640px) {
+  .tarot-deck { grid-template-columns: repeat(11, 1fr); }
+}

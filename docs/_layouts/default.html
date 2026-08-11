@@ -5,25 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
   <meta name="description" content="{{ site.description }}">
+
+  {%- comment -%}
+    CSS 로드 '전에' data-theme 을 세팅해야 새로고침 때 흰 화면이 번쩍이지 않는다(FOUC).
+    그래서 이 스크립트는 <head> 안, <link> 위에 인라인으로 둔다. 외부 파일로 빼면 의미가 없다.
+    colorScheme 을 같이 세팅해야 스크롤바·<select> 같은 브라우저 기본 UI까지 어두워진다.
+  {%- endcomment -%}
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('fortune_theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark'
+        : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    })();
+  </script>
+
+  <!-- 토큰 먼저. 순서가 바뀌면 변수가 없는 상태로 컴포넌트가 로드된다 -->
+  <link rel="stylesheet" href="{{ '/assets/css/halo-tokens.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/halo-components.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
 </head>
 <body>
-  <header class="site-header">
-    <a class="site-logo" href="{{ '/' | relative_url }}">🔮 {{ site.title }}</a>
-    <nav>
-      <a href="{{ '/' | relative_url }}">홈</a>
-      <a href="{{ '/saju/' | relative_url }}">사주</a>
-      <a href="{{ '/tti/' | relative_url }}">띠</a>
-      <a href="{{ '/zodiac/' | relative_url }}">별자리</a>
-      <a href="{{ '/tarot/' | relative_url }}">타로</a>
-      <a href="{{ '/reports/' | relative_url }}">리포트</a>
-    </nav>
+  {%- comment -%} ③ 유리(backdrop-filter)를 쓰는 유일한 자리. 콘텐츠가 실제로 뒤로 지나간다 {%- endcomment -%}
+  <header class="app-header site-header">
+    <div class="header-container">
+      <a class="header-logo" href="{{ '/' | relative_url }}">🔮 {{ site.title }}</a>
+      <nav>
+        {%- assign here = page.url -%}
+        <a href="{{ '/' | relative_url }}"{% if here == '/' %} class="on"{% endif %}>홈</a>
+        <a href="{{ '/saju/' | relative_url }}"{% if here == '/saju/' %} class="on"{% endif %}>사주</a>
+        <a href="{{ '/tti/' | relative_url }}"{% if here == '/tti/' %} class="on"{% endif %}>띠</a>
+        <a href="{{ '/zodiac/' | relative_url }}"{% if here == '/zodiac/' %} class="on"{% endif %}>별자리</a>
+        <a href="{{ '/tarot/' | relative_url }}"{% if here == '/tarot/' %} class="on"{% endif %}>타로</a>
+        <a href="{{ '/reports/' | relative_url }}"{% if here == '/reports/' %} class="on"{% endif %}>리포트</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" type="button"
+              aria-label="밝은 화면과 어두운 화면 전환">🌙</button>
+    </div>
   </header>
+
   <main class="container">
     {{ content }}
   </main>
+
   <footer class="site-footer">
     <p>운세는 재미로 보는 참고용이에요 · 오늘 하루의 선택은 당신 것입니다</p>
   </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('themeToggle');
+      if (!btn) return;
+      var root = document.documentElement;
+      function paint() { btn.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙'; }
+      paint();
+      btn.addEventListener('click', function () {
+        var dark = root.getAttribute('data-theme') !== 'dark';
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        try { localStorage.setItem('fortune_theme', dark ? 'dark' : 'light'); } catch (e) {}
+        paint();
+      });
+    })();
+  </script>
 </body>
 </html>

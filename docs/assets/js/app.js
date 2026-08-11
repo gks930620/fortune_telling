@@ -144,7 +144,7 @@
 
   /** 운세 본문 — 두괄식: 할 일과 행운이 먼저, 설명은 뒤에 */
   function appendEntry(target, entry) {
-    target.appendChild(el('span', 'chip keyword', entry.keyword));
+    target.appendChild(el('span', 'keyword', entry.keyword));
     target.appendChild(el('p', 'fortune-advice', entry.advice));
 
     var lucky = entry.lucky;
@@ -202,10 +202,10 @@
 
     var periods = availablePeriods();
     if (periods.length > 1) {
-      var tabs = el('div', 'period-tabs');
+      var tabs = el('div', 'chip-row');
       periods.forEach(function (p) {
         var on = p === state.period;
-        var b = el('button', 'period-tab' + (on ? ' on' : ''), PERIOD_LABEL[p]);
+        var b = el('button', 'chip' + (on ? ' on' : ''), PERIOD_LABEL[p]);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
         b.addEventListener('click', function () { switchTo(p, state.index[p][0]); });
         tabs.appendChild(b);
@@ -512,17 +512,17 @@
 
     var main = el('div', 'summary-main');
     main.appendChild(el('span', 'summary-date', b.y + '년 ' + b.m + '월 ' + b.d + '일'));
-    main.appendChild(el('span', 'chip', stemEmoji(stem.id) + ' ' + natureOf(stem.id) + ' 기운'));
+    main.appendChild(el('span', 'summary-chip', stemEmoji(stem.id) + ' ' + natureOf(stem.id) + ' 기운'));
     sum.appendChild(main);
 
     var acts = el('div', 'summary-actions');
-    var edit = el('button', 'ghost', '수정');
+    var edit = el('button', 'btn', '수정');
     edit.addEventListener('click', function () {
       sum.classList.add('hidden'); form.classList.remove('hidden');
     });
     acts.appendChild(edit);
 
-    var clear = el('button', 'ghost', '지우기');
+    var clear = el('button', 'btn', '지우기');
     clear.addEventListener('click', function () {
       localStorage.removeItem(PROFILE_KEY);
       state.profile = null;
@@ -640,7 +640,7 @@
 
     stage.appendChild(el('p', 'fineprint', '하루 한 장 · 내일 새 카드'));
 
-    var again = el('button', 'ghost', '다시 뽑기');
+    var again = el('button', 'btn', '다시 뽑기');
     again.addEventListener('click', function () {
       if (!window.confirm('오늘 뽑은 카드를 버리고 다시 뽑을까요?')) return;
       localStorage.removeItem(TAROT_KEY);

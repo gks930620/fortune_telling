@@ -50,7 +50,9 @@ context.js(계산) → 역할 AI 4명(운세 JSON) → assemble.js(검증·병�
   "같은 말을 반복하지 마라"의 근거가 된다.
 - 역할 AI 출력은 `work/<날짜>/`에 스냅샷으로 커밋 (검증 근거).
   **과거 스냅샷은 고쳐 쓰지 않는다** — 그날 AI가 실제로 본 것의 기록이다.
-- 사이트는 `docs/` (Jekyll · GitHub Pages)
+- 사이트는 `docs/` (Jekyll · GitHub Pages). 디자인은 **Halo** —
+  토큰은 `docs/assets/css/halo-tokens.css`, 원칙은 `디자인_Halo/halo-design-kit/`.
+  다크 모드는 헤더 우측 버튼으로 전환하고 `data-theme`로 저장된다.
 - `assemble.js`가 `scripts/lib/manse.js`를 `docs/assets/js/`로 복사한다 —
   **docs 쪽 사본을 직접 수정하지 말 것** (서버·브라우저 계산이 갈라지는 것을 막는 장치)
 

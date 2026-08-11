@@ -1,6 +1,7 @@
 ---
 layout: default
 ---
+<p class="crumb"><a href="{{ '/reports/' | relative_url }}">← 리포트 목록</a></p>
 <article class="report">
   <header class="report-header">
     <span class="badge badge-{{ page.period | default: 'daily' }}">
@@ -14,5 +15,5 @@ layout: default
   <div class="report-body">
     {{ content }}
   </div>
-  <p class="report-back"><a href="{{ '/reports/' | relative_url }}">← 리포트 목록</a></p>
+  <p class="report-back"><a class="btn" href="{{ '/reports/' | relative_url }}">← 리포트 목록</a></p>
 </article>

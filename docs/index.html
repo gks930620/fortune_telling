@@ -1,9 +1,11 @@
 ---
 layout: default
 ---
-<h1 class="page-title">오늘의 운세</h1>
-<p class="today-line" id="todayLine">불러오는 중…</p>
-<div class="notice hidden" id="notice"></div>
+<section class="hero">
+  <h1>오늘의 운세</h1>
+  <p class="today-line" id="todayLine">불러오는 중…</p>
+</section>
+<div class="notice info hidden" id="notice"></div>
 
 <div class="menu-grid">
   <a class="menu-card" href="{{ '/saju/' | relative_url }}">
@@ -31,7 +33,7 @@ layout: default
   </a>
 </div>
 
-<p style="margin-top:26px"><a href="{{ '/reports/' | relative_url }}">📚 지난 운세 모아보기 →</a></p>
+<p class="report-back"><a class="btn" href="{{ '/reports/' | relative_url }}">📚 지난 운세 모아보기</a></p>
 
 <script>window.DATA_BASE = "{{ '/data/' | relative_url }}"; window.PAGE = "home";</script>
 <script src="{{ '/assets/js/manse.js' | relative_url }}"></script>
