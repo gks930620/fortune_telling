@@ -27,6 +27,10 @@ concurrency:
 
 jobs:
   generate:
+    # ⛔ 2026-12-04: 컨텐츠 생성 완전 중단 (사용자 결정). 수동 실행도 막는다.
+    #    Run workflow를 눌러도 이 job은 skip되어 Claude 호출·커밋이 일어나지 않는다.
+    #    사이트(docs/)는 그대로 게시된다. 재개하려면 이 if 줄을 지우고(필요하면 schedule 주석도 해제) 커밋.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 90   # 1월 1일은 daily+monthly+yearly 3주기 동시 생성이라 여유를 둔다
     env:
